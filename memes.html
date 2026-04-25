@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <link rel="stylesheet" href="mystyle.css">
+  <meta charset="UTF-8">
+  <title>Memes</title>
+  <style>
+    .page-header {
+      background: linear-gradient(160deg, #2d1a2e, #5c3a5c);
+      padding: 50px 20px 40px 20px;
+      border-bottom: 2px solid #c9a227;
+    }
+    .page-header h1 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 3rem;
+      color: #f5f0e6;
+      margin: 0;
+      letter-spacing: 3px;
+    }
+    .back-link {
+      display: inline-block;
+      margin: 30px 40px 10px 40px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      color: #c9a227;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .memes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media (max-width: 700px) { .memes-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 450px) { .memes-grid { grid-template-columns: 1fr; } }
+    .memes-grid img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+      transition: transform 0.25s ease;
+      cursor: pointer;
+    }
+    .memes-grid img:hover { transform: scale(1.4); }
+  </style>
+</head>
+
+<body>
+  <div class="page-header"><h1>Memes</h1></div>
+  <div class="topnav">
+    <a href="./index.html">Domů</a>
+    <a href="./osobnosti.html">Osobnosti</a>
+    <a href="./zajimavosti.html">Zajímavosti</a>
+    <a href="./galerie.html" class="active">Galerie</a>
+  </div>
+  <div class="memes-grid">
+    <img src="./img/a.png" alt="ameme">
+    <img src="./img/b.png" alt="bmeme">
+    <img src="./img/c.png" alt="cmeme">
+    <img src="./img/d.png" alt="dmeme">
+    <img src="./img/e.png" alt="ememe">
+    <img src="./img/f.png" alt="fmeme">
+    <img src="./img/g.png" alt="gmeme">
+    <img src="./img/h.png" alt="hmeme">
+    <img src="./img/i.png" alt="imeme">
+    <img src="./img/j.png" alt="jmeme">
+    <img src="./img/k.png" alt="kmeme">
+    <img src="./img/l.png" alt="lmeme">
+  </div>
+</body>
+</html>

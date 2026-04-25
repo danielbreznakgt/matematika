@@ -1,0 +1,84 @@
+body {
+  margin: 0;
+  background-color: #2d1a2e;
+  font-size: 16px;
+}
+
+h1 {
+  text-align: center;
+  color: #f5f0e6;
+  font-size: 3rem;
+  font-family: "Times New Roman", Times, serif;
+}
+
+p {
+  text-align: left;
+  color: #f5f0e6;
+  font-family: "Times New Roman", Times, serif;
+  margin: 30px;
+}
+
+nav {
+  text-align: center;
+  font-family: "Times New Roman", Times, serif;
+}
+
+a:link {
+  color: #c9a227;
+}
+
+/* visited link */
+a:visited {
+  color: #8b6b8b;
+}
+
+/* mouse over link */
+a:hover {
+  color: #c9a227;
+}
+
+/* selected link */
+a:active {
+  color: #c9a227;
+}
+
+.header {
+  background: linear-gradient(160deg, #2d1a2e, #5c3a5c);
+  padding: 50px 20px 40px 20px;
+  text-align: center;
+  color: #f5f0e6;
+  border-bottom: 2px solid #c9a227;
+}
+
+.header h1 {
+  font-size: 3rem;
+  margin: 0;
+}
+
+.topnav {
+  overflow: hidden;
+  background-color: #2d1a2e;
+  border-bottom: 2px solid #c9a227;
+}
+
+.topnav a {
+  float: left;
+  display: block;
+  color: #8b6b8b;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1rem;
+}
+
+.topnav a:hover {
+  background-color: #c9a227;
+  color: #2d1a2e;
+}
+
+.topnav a.active {
+  background-color: #5c3a5c;
+  color: #c9a227;
+  border-bottom: 2px solid #c9a227;
+}

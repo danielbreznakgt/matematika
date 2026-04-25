@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hanojské věže – Mes Mathématiques</title>
+  <link rel="stylesheet" href="mystyle.css">
+  <style>
+    .tema-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 40px 60px 40px;
+    }
+
+    .tema-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tema-text p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #f5f0e6;
+      margin: 0 0 16px 0;
+    }
+
+    /* Widget */
+    .hanoi-widget {
+      flex-shrink: 0;
+      width: 340px;
+      max-width: 100%;
+      background: #000;
+      border: 2px solid #c9a227;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-x: auto;
+    }
+
+    .hanoi-widget label {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      color: #8b6b8b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hanoi-widget input[type=number] {
+      width: 50px;
+      background: #1a001a;
+      border: 1px solid #5c3a5c;
+      border-radius: 4px;
+      color: #c9a227;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .hanoi-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .hanoi-btn {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 0.95rem;
+      padding: 6px 16px;
+      border-radius: 4px;
+      border: 1px solid #c9a227;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .hanoi-btn-start {
+      background: #c9a227;
+      color: #2d1a2e;
+    }
+
+    .hanoi-btn-start:hover {
+      background: #f5f0e6;
+    }
+
+    .hanoi-btn-reset {
+      background: transparent;
+      color: #c9a227;
+    }
+
+    .hanoi-btn-reset:hover {
+      background: #2d1a2e;
+    }
+
+    #hanoi-pre {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      color: #c9a227;
+      background: #000;
+      margin: 0;
+      line-height: 1.4;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .hanoi-status {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 0.85rem;
+      color: #5c3a5c;
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 750px) {
+      .tema-layout {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hanoi-widget {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>Zajímavosti</h1>
+  </div>
+
+  <div class="topnav">
+    <a href="./index.html">Domů</a>
+    <a href="./osobnosti.html">Osobnosti</a>
+    <a href="./zajimavosti.html" class="active">Zajímavosti</a>
+    <a href="./galerie.html">Galerie</a>
+  </div>
+
+  <div class="tema-layout">
+
+    <div class="tema-text">
+      <h2 style="font-family:'Times New Roman',serif; color:#c9a227; border-left:6px solid #c9a227; padding-left:16px; margin:0 0 24px 0; font-size:1.8rem;">Hanojské věže</h2>
+      <div style="display:flex; flex-direction:row; gap:12px; margin-bottom:24px;">
+        <img src="./img/hanoi.png" alt="Hanojské věže" style="width:50%; border-radius:6px; object-fit:contain;">
+        <img src="./img/lucas.png" alt="Édouard Lucas" style="width:50%; border-radius:6px; object-fit:cover;">
+      </div>
+      <p>Hanojské věže jsou hlavolam, který vymyslel v 19. století francouzský matematik Édouard Lucas. Doprovází jej následující legenda:</p>
+      <p><em>V jednom dávno zapomenutém chrámu kdesi v Indii se nacházejí tři diamantové pilíře. Brahma postavil na počátku věků na prvním pilíři věž ze 64 zlatých kotoučů a rozkázal mnichům z chrámu, ať celou věž, kotouč po kotouči, přemístí na jeden ze zbývajících dvou pilířů. Nikdy ale nesmí položit větší kotouč na menší.</em></p>
+      <p><em>Takto se podle nekonečné Brahmovy moudrosti měří čas světa. V okamžiku, kdy bude uložen na své nové místo nejmenší ze zlatých kotoučů a celá věž bude přemístěna, všechno zahalí nicota a svět zanikne.</em></p>
+    </div>
+
+    <div class="hanoi-widget">
+      <label>
+        Počet disků:
+        <input type="number" id="diskCount" value="4" min="1" max="10">
+      </label>
+      <div class="hanoi-buttons">
+        <button class="hanoi-btn hanoi-btn-start" id="btnStart">▶</button>
+        <button class="hanoi-btn hanoi-btn-reset" id="btnReset">↺</button>
+      </div>
+      <pre id="hanoi-pre"></pre>
+      <div class="hanoi-status" id="hanoi-status"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let pegs, numDisks, moves, moveIndex, animTimer;
+
+    function initState(n) {
+      numDisks = n;
+      pegs = [[], [], []];
+      for (let i = n; i >= 1; i--) pegs[0].push(i); // bottom to top
+      moves = [];
+      generateMoves(n, 0, 2, 1, moves);
+      moveIndex = 0;
+    }
+
+    function generateMoves(n, from, to, via, arr) {
+      if (n === 1) { arr.push([from, to]); return; }
+      generateMoves(n - 1, from, via, to, arr);
+      arr.push([from, to]);
+      generateMoves(n - 1, via, to, from, arr);
+    }
+
+    function applyMove(move) {
+      const [from, to] = move;
+      const disk = pegs[from].pop();
+      pegs[to].push(disk);
+    }
+
+    function render() {
+      const colWidth = numDisks + 1;
+      const gap = '  ';
+      const lines = [];
+
+      for (let row = 0; row < numDisks; row++) {
+        let line = '';
+        for (let p = 0; p < 3; p++) {
+          // stackHeight = výška od spodku (0 = spodní disk)
+          const stackHeight = numDisks - 1 - row;
+          let cell;
+          if (stackHeight < pegs[p].length) {
+            cell = '█'.repeat(pegs[p][stackHeight]);
+          } else {
+            cell = '│';
+          }
+          line += cell.padEnd(colWidth);
+          if (p < 2) line += gap;
+        }
+        lines.push(line);
+      }
+
+      // popisky
+      const labels = ['A', 'B', 'C'];
+      let labelLine = '';
+      for (let p = 0; p < 3; p++) {
+        labelLine += labels[p].padEnd(colWidth);
+        if (p < 2) labelLine += gap;
+      }
+      lines.push(labelLine);
+
+      document.getElementById('hanoi-pre').textContent = lines.join('\n');
+    }
+
+    function updateStatus() {
+      const el = document.getElementById('hanoi-status');
+      if (moveIndex >= moves.length && moveIndex > 0) {
+        el.textContent = `Hotovo! ${moves.length} tahů.`;
+      } else {
+        el.textContent = `Tah ${moveIndex} / ${moves.length}`;
+      }
+    }
+
+    function reset() {
+      clearInterval(animTimer);
+      animTimer = null;
+      const n = parseInt(document.getElementById('diskCount').value) || 4;
+      initState(Math.min(Math.max(n, 1), 10));
+      render();
+      updateStatus();
+      document.getElementById('btnStart').textContent = '▶ Spustit';
+    }
+
+    function startAnim() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+        document.getElementById('btnStart').textContent = '▶';
+        return;
+      }
+      if (moveIndex >= moves.length) reset();
+
+      document.getElementById('btnStart').textContent = '⏸';
+
+      animTimer = setInterval(() => {
+        if (moveIndex >= moves.length) {
+          clearInterval(animTimer);
+          animTimer = null;
+          document.getElementById('btnStart').textContent = '▶';
+          updateStatus();
+          return;
+        }
+        applyMove(moves[moveIndex]);
+        moveIndex++;
+        render();
+        updateStatus();
+      }, 500);
+    }
+
+    document.getElementById('btnStart').addEventListener('click', startAnim);
+    document.getElementById('btnReset').addEventListener('click', reset);
+
+    reset();
+  </script>
+
+</body>
+</html>

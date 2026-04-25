@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Galerie – Mes Mathématiques</title>
+  <link rel="stylesheet" href="mystyle.css">
+  <style>
+    .galerie-grid {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      padding: 60px 40px;
+    }
+    .galerie-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 260px;
+      height: 260px;
+      background-color: #3d2040;
+      border: 2px solid #c9a227;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #f5f0e6;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      transition: background-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      text-align: center;
+      padding: 20px;
+    }
+    .galerie-card:hover {
+      background-color: #5c3a5c;
+      transform: translateY(-6px);
+      box-shadow: 0 10px 30px rgba(201, 162, 39, 0.25);
+      color: #c9a227;
+    }
+    .galerie-card .card-icon { font-size: 3rem; margin-bottom: 18px; }
+    .galerie-header {
+      background: linear-gradient(160deg, #2d1a2e, #5c3a5c);
+      padding: 50px 20px 40px 20px;
+      border-bottom: 2px solid #c9a227;
+    }
+    .galerie-header h1 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 3rem;
+      color: #f5f0e6;
+      margin: 0;
+      letter-spacing: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="galerie-header"><h1>Galerie</h1></div>
+  <div class="topnav">
+    <a href="./index.html">Domů</a>
+    <a href="./osobnosti.html">Osobnosti</a>
+    <a href="./zajimavosti.html">Zajímavosti</a>
+    <a href="./galerie.html" class="active">Galerie</a>
+  </div>
+  <div class="galerie-grid">
+    <a href="./galerie-portrety.html" class="galerie-card">
+      <span class="card-icon">🖼</span>
+      Portréty matematiků
+    </a>
+    <a href="./galerie-fraktaly.html" class="galerie-card">
+      <span class="card-icon">✶</span>
+      Fraktály
+    </a>
+    <a href="./galerie-random.html" class="galerie-card">
+      <span class="card-icon">🎲</span>
+      Random
+    </a>
+    <a href="./memes.html" class="galerie-card">
+      <span class="card-icon">😂</span>
+      Memes
+    </a>
+  </div>
+</body>
+
+</html>

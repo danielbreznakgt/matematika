@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <link rel="stylesheet" href="mystyle.css">
+  <meta charset="UTF-8">
+  <title>Zajímavosti</title>
+  <style>
+    .zajimavosti-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 40px;
+    }
+
+    .pdf-seznam-wrapper {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pdf-seznam {
+      list-style: disc;
+      padding: 0 0 0 24px;
+      margin: 0;
+      text-align: left;
+    }
+
+    .pdf-seznam li {
+      margin: 16px 0;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.2rem;
+      color: #f5f0e6;
+    }
+
+    .pdf-odkaz {
+      color: #c9a227;
+      text-decoration: none;
+    }
+
+    .pdf-odkaz:hover {
+      color: #f5f0e6;
+      text-decoration: underline;
+    }
+
+    .gol-wrapper {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #golCanvas {
+      display: block;
+      background: #2d1a2e;
+      border-radius: 6px;
+    }
+
+    .gol-label {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 0.8rem;
+      color: #8b6b8b;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+      .zajimavosti-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>Zajímavosti</h1>
+  </div>
+
+  <div class="topnav">
+    <a href="./index.html">Domů</a>
+    <a href="./osobnosti.html">Osobnosti</a>
+    <a href="./zajimavosti.html" class="active">Zajímavosti</a>
+    <a href="./galerie.html">Galerie</a>
+  </div>
+
+  <div class="zajimavosti-layout">
+
+    <div class="pdf-seznam-wrapper">
+      <ul class="pdf-seznam">
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Zlatý řez</a></li>
+        <li><a class="pdf-odkaz" href="./tema-2.html">Hanojské věže</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 3</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 4</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 5</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 6</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 7</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 8</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 9</a></li>
+        <li><a class="pdf-odkaz" href="./pdf/tema-1.pdf" target="_blank">Téma č. 10</a></li>
+      </ul>
+    </div>
+
+    <div class="gol-wrapper">
+      <canvas id="golCanvas" width="700" height="400"></canvas>
+    </div>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById('golCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const CELL = 6;
+    const COLS = Math.floor(canvas.width / CELL);
+    const ROWS = Math.floor(canvas.height / CELL);
+
+    function emptyGrid() {
+      return Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+    }
+
+    let grid = emptyGrid();
+
+    function place(pattern, row, col) {
+      pattern.forEach((r, dr) => {
+        r.forEach((val, dc) => {
+          const rr = row + dr;
+          const cc = col + dc;
+          if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
+            grid[rr][cc] = val;
+          }
+        });
+      });
+    }
+
+    // Blinker (perioda 2)
+    place([[1,1,1]], 5, 5);
+
+    // Toad (perioda 2)
+    place([[0,1,1,1],[1,1,1,0]], 5, 20);
+
+    // Beacon (perioda 2)
+    place([[1,1,0,0],[1,1,0,0],[0,0,1,1],[0,0,1,1]], 5, 35);
+
+    // Pulsar (perioda 3)
+    place([
+      [0,0,1,1,1,0,0,0,1,1,1,0,0],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [0,0,1,1,1,0,0,0,1,1,1,0,0],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [0,0,1,1,1,0,0,0,1,1,1,0,0],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [1,0,0,0,0,1,0,1,0,0,0,0,1],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [0,0,1,1,1,0,0,0,1,1,1,0,0],
+    ], 12, 16);
+
+    // Pentadecathlon (perioda 15)
+    place([
+      [0,1,0],[0,1,0],[1,0,1],[0,1,0],[0,1,0],
+      [0,1,0],[0,1,0],[1,0,1],[0,1,0],[0,1,0],
+    ], 20, 3);
+
+    function nextGen() {
+      const next = emptyGrid();
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          let n = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              n += grid[(r+dr+ROWS)%ROWS][(c+dc+COLS)%COLS];
+            }
+          }
+          const a = grid[r][c];
+          if (a && (n === 2 || n === 3)) next[r][c] = 1;
+          else if (!a && n === 3) next[r][c] = 1;
+        }
+      }
+      grid = next;
+    }
+
+    function draw() {
+      ctx.fillStyle = '#2d1a2e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#c9a227';
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect(c*CELL+1, r*CELL+1, CELL-1, CELL-1);
+          }
+        }
+      }
+    }
+
+    function loop() {
+      nextGen();
+      draw();
+      setTimeout(() => requestAnimationFrame(loop), 120);
+    }
+
+    // Random seed v pravé spodní devítině
+    const rCol = Math.floor(COLS * 2 / 3);
+    const rRow = Math.floor(ROWS * 2 / 3);
+    for (let r = rRow; r < ROWS; r++) {
+      for (let c = rCol; c < COLS; c++) {
+        grid[r][c] = Math.random() < 0.35 ? 1 : 0;
+      }
+    }
+
+    draw();
+    requestAnimationFrame(loop);
+  </script>
+
+</body>
+</html>

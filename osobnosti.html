@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <link rel="stylesheet" href="mystyle.css">
+  <meta charset="UTF-8">
+  <title>Osobnosti</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css" integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js" integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js" integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script>
+  <style>
+    .osobnosti-nadpis {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 2rem;
+      color: #c9a227;
+      margin: 40px 30px 10px 30px;
+      text-align: left;
+      letter-spacing: 1px;
+      border-left: 6px solid #c9a227;
+      padding-left: 16px;
+    }
+
+    .karty-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+      padding: 30px 40px 60px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .karta-wrapper {
+      perspective: 1000px;
+      height: 360px;
+      cursor: pointer;
+    }
+
+    .karta-vnitrni {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    /* Hover pouze na zařízeních která skutečně podporují hover (ne dotyk) */
+    @media (hover: hover) {
+      .karta-wrapper:hover .karta-vnitrni {
+        transform: rotateY(180deg);
+      }
+      .karta-wrapper:hover .karta-emoji {
+        transform: translate(-50%, -72%) scale(1.08);
+      }
+      .karta-wrapper:hover .karta-portrait {
+        transform: translate(-50%, -80%) scale(1.05);
+      }
+    }
+
+    /* Flip přes JS třídu funguje na všech zařízeních */
+    .karta-wrapper.flipped .karta-vnitrni {
+      transform: rotateY(180deg);
+    }
+
+    .karta-wrapper:hover,
+    .karta-wrapper.flipped {
+      z-index: 10;
+    }
+
+    .karta-predni,
+    .karta-zadni {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(45, 26, 46, 0.5);
+    }
+
+    /* FRONT */
+    .karta-predni {
+      background: linear-gradient(145deg, #f5f0e6, #e0d0b0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .karta-emoji {
+      font-size: 90px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -68%);
+      filter: drop-shadow(0 4px 8px rgba(45, 26, 46, 0.25));
+      transition: transform 0.3s ease;
+    }
+
+    .karta-portrait {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -80%);
+      border: 4px solid rgba(201, 162, 39, 0.7);
+      box-shadow: 0 4px 16px rgba(45, 26, 46, 0.35);
+      transition: transform 0.3s ease;
+    }
+
+    .karta-jmeno-panel {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(92, 58, 92, 0.92), rgba(139, 107, 139, 0.92));
+      padding: 22px 30px 18px 30px;
+      text-align: center;
+    }
+
+    .karta-jmeno {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f5f0e6;
+      margin: 0;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .karta-roky {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      color: #c9a227;
+      margin: 2px 0 0 0;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .karta-flip-hint {
+      font-size: 0.7rem;
+      color: rgba(245, 240, 230, 0.6);
+      margin-top: 4px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* BACK */
+    .karta-zadni {
+      background: linear-gradient(145deg, #2d1a2e, #5c3a5c);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 30px 28px 30px;
+      color: #f5f0e6;
+    }
+
+    .karta-zadni-jmeno {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #c9a227;
+      margin: 0 0 4px 0;
+    }
+
+    .karta-zadni-obor {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 0.95rem;
+      color: #8b6b8b;
+      font-style: italic;
+      margin: 0 0 16px 0;
+    }
+
+    .karta-zadni-text {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.05rem;
+      color: #f5f0e6;
+      line-height: 1.6;
+      flex-grow: 1;
+      margin: 0 0 16px 0;
+    }
+
+    .karta-vzorec {
+      background: rgba(245, 240, 230, 0.07);
+      border-left: 3px solid #c9a227;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 1.1rem;
+      color: #f5f0e6;
+      overflow-x: auto;
+    }
+
+    /* entrance animation */
+    .karta-wrapper {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: kartyVjezd 0.5s ease forwards;
+    }
+
+    @keyframes kartyVjezd {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .karta-wrapper:nth-child(1) { animation-delay: 0.05s; }
+    .karta-wrapper:nth-child(2) { animation-delay: 0.15s; }
+    .karta-wrapper:nth-child(3) { animation-delay: 0.25s; }
+    .karta-wrapper:nth-child(4) { animation-delay: 0.35s; }
+    .karta-wrapper:nth-child(5) { animation-delay: 0.45s; }
+    .karta-wrapper:nth-child(6) { animation-delay: 0.55s; }
+    .karta-wrapper:nth-child(7) { animation-delay: 0.65s; }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>Osobnosti</h1>
+  </div>
+
+  <div class="topnav">
+    <a href="./index.html">Domů</a>
+    <a href="./osobnosti.html" class="active">Osobnosti</a>
+    <a href="./zajimavosti.html">Zajímavosti</a>
+    <a href="./galerie.html">Galerie</a>
+  </div>
+
+  <h2 class="osobnosti-nadpis">Slavní matematici</h2>
+
+  <div class="karty-grid">
+
+    <!-- Euler -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/euler.png" alt="Euler">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Leonhard Euler</p>
+            <p class="karta-roky">1707 – 1783</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Leonhard Euler</p>
+          <p class="karta-zadni-obor">Analýza, teorie čísel, fyzika</p>
+          <p class="karta-zadni-text">Nejplodnější matematik v historii. Psal vědecké práce i poté, co úplně oslepl. Zavedl notaci \(f(x)\), \(e\), \(i\), \(\pi\) a \(\Sigma\).</p>
+          <div class="karta-vzorec">\(e^{i\pi} + 1 = 0\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gauss -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/gauss.png" alt="Gauss">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Carl Friedrich Gauss</p>
+            <p class="karta-roky">1777 – 1855</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Carl Friedrich Gauss</p>
+          <p class="karta-zadni-obor">Teorie čísel, statistika, geometrie</p>
+          <p class="karta-zadni-text">Jako devítiletý prý okamžitě sečetl čísla 1 až 100. Výsledek: 5050. Učitele tím ohromil — a měl pravdu.</p>
+          <div class="karta-vzorec">\(\sum_{k=1}^{n} k = \frac{n(n+1)}{2}\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Riemann -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/riemann.png" alt="Riemann">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Bernhard Riemann</p>
+            <p class="karta-roky">1826 – 1866</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Bernhard Riemann</p>
+          <p class="karta-zadni-obor">Komplexní analýza, geometrie</p>
+          <p class="karta-zadni-text">Zemřel ve 39 letech, přesto změnil matematiku i fyziku. Jeho hypotéza o nulách zeta funkce je dodnes nevyřešená — za řešení je odměna 1 000 000 $.</p>
+          <div class="karta-vzorec">\(\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s}\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ramanujan -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/ramanujan.png" alt="Ramanujan">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Srinivasa Ramanujan</p>
+            <p class="karta-roky">1887 – 1920</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Srinivasa Ramanujan</p>
+          <p class="karta-zadni-obor">Teorie čísel, nekonečné řady</p>
+          <p class="karta-zadni-text">Samouk z Indie bez formálního vzdělání. Svůj talent popsal jako zjevení od hinduistické bohyně. Mnohé jeho výsledky jsou platné dodnes — a nikdo neví jak na ně přišel.</p>
+          <div class="karta-vzorec">\(\frac{1}{\pi} = \frac{2\sqrt{2}}{9801} \sum_{k=0}^{\infty} \frac{(4k)!}{(k!)^4} \cdot \frac{26390k+1103}{396^{4k}}\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Noether -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/emma_noether.png" alt="Noether">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Emmy Noether</p>
+            <p class="karta-roky">1882 – 1935</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Emmy Noether</p>
+          <p class="karta-zadni-obor">Abstraktní algebra, fyzika</p>
+          <p class="karta-zadni-text">Einstein ji nazval „nejdůležitější ženou v historii matematiky". Její věta spojuje symetrie s fyzikálními zákony zachování. Přednášela pod cizím jménem, protože ženy nesměly na univerzitu.</p>
+          <div class="karta-vzorec">\(\text{symetrie} \Rightarrow \text{zákon zachování}\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cantor -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/cantor.png" alt="Cantor">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Georg Cantor</p>
+            <p class="karta-roky">1845 – 1918</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Georg Cantor</p>
+          <p class="karta-zadni-obor">Teorie množin</p>
+          <p class="karta-zadni-text">teorie množin atd., Cantorův set, aleph</p>
+          <div class="karta-vzorec">\(\mathfrak c=2^{\aleph_0}\)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turing -->
+    <div class="karta-wrapper">
+      <div class="karta-vnitrni">
+        <div class="karta-predni">
+          <img class="karta-portrait" src="./img/turing.png" alt="Turing">
+          <div class="karta-jmeno-panel">
+            <p class="karta-jmeno">Alan Turing</p>
+            <p class="karta-roky">1912 – 1954</p>
+            <p class="karta-flip-hint">↩</p>
+          </div>
+        </div>
+        <div class="karta-zadni">
+          <p class="karta-zadni-jmeno">Alan Turing</p>
+          <p class="karta-zadni-obor">Logika, informatika, kryptografie</p>
+          <p class="karta-zadni-text">Otec moderní informatiky. Prolomil nacistickou šifru Enigma a zachránil miliony životů. Jeho abstraktní „Turingův stroj" definoval, co je vůbec možné vypočítat.</p>
+          <div class="karta-vzorec">\(\delta : Q \times \Gamma \to Q \times \Gamma \times \{L, R\}\)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.karta-wrapper').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('flipped');
+      });
+    });
+  </script>
+
+</body>
+</html>
